@@ -85,16 +85,25 @@ async function frameReviewStart(locator) {
   await locator.scrollIntoViewIfNeeded();
   return locator.evaluate(async element => {
     const settle = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    // The first region directly follows the local rail in normal flow.
+    // Its top can coincide with the rail's bottom before the rail sticks.
+    // Count that real rail edge even at the sticky transition; do not chase
+    // a 12px artificial gap that cannot exist between adjacent siblings.
+    const local = document.querySelector("[data-reader-section-nav]");
+    const adjacentRegion = !!local && element.previousElementSibling === local;
     const railBottom = () => {
       const primary = Math.max(0, document.querySelector("header[data-header-compact]")?.getBoundingClientRect().bottom ?? 0);
-      const local = document.querySelector("[data-reader-section-nav]");
       const rect = local?.getBoundingClientRect();
-      return rect && !local.contains(element) && rect.top <= primary + 1 && rect.bottom > primary ? rect.bottom : primary;
+      return rect && !local.contains(element) && (adjacentRegion || rect.top <= primary + 1) && rect.bottom > primary ? rect.bottom : primary;
     };
     const active = document.activeElement;
+    await settle();
     // The header itself may recompose after the initial scroll.
     for (let attempt = 0; attempt < 3; attempt++) {
-      const delta = element.getBoundingClientRect().top - railBottom() - 12;
+      const rect = element.getBoundingClientRect(), rail = railBottom();
+      const visible = Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(rect.top, rail));
+      if (adjacentRegion && rect.top >= rail - 1 && visible >= Math.min(rect.height, 80) - 1) break;
+      const delta = rect.top - rail - 12;
       if (Math.abs(delta) <= 1) break;
       window.scrollBy({top: delta, behavior: "instant"});
       await settle();
