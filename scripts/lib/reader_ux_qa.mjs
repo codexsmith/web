@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { doctrineFrontDoor } from "../../src/components/institutional/content/doctrineFrontDoor.ts";
+import { verifyInformationPathway } from "../reference_pathway_browser_qa.mjs";
 import { referenceLibrary } from "../../src/components/institutional/content/referenceLibrary.ts";
 import { filterReferences, initialCatalogFilters } from "../../src/components/institutional/referenceCatalogModel.ts";
 
@@ -977,6 +978,9 @@ export async function verifyReaderUx(browser, base, mode, reviewDir) {
         assert.ok(await summary.evaluate(node => document.activeElement === node), "Escape closes only the local menu and restores trigger focus");
         await fit(page);
       }
+    });
+    await scenario("Reference library educational pathway", async (checkFocus, capture) => {
+      await verifyInformationPathway(page, base, { open, fit, key, checkFocus, capture });
     });
     await scenario("Reference library metadata and local catalog operation", async (checkFocus, capture) => {
       await open(page, base, "/observatory/reference-library");

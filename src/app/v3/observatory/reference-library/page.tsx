@@ -3,7 +3,7 @@ import { ReferenceLibraryPage } from "@/components/institutional/ReferenceLibrar
 
 export const metadata: Metadata = {
   title: "Foundations & Reference Library · Boundary First Labs",
-  description: "A reference-literature catalog with bibliographic locators and scope notes.",
+  description: "A reference-literature catalog and guided reading pathway on the preservation of information.",
   alternates: { canonical: "/observatory/reference-library" },
 };
 
