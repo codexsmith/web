@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import "./check_information_preservation.mjs";
 import fs from "node:fs";
 import { referenceLibrary as works } from "../src/components/institutional/content/referenceLibrary.ts";
 import { catalogFacets, filterReferences, initialCatalogFilters as initial } from "../src/components/institutional/referenceCatalogModel.ts";
